@@ -40,6 +40,13 @@ export function SetTable({ ex, prev, onCheck, onEdit, onSkip }: Props) {
   const clearDraft = (i: number) => setDrafts((d) => ({ ...d, [i]: {} }))
 
   const check = (i: number) => {
+    const done = ex.sets[i]
+    if (done) {
+      // desmarcar deixa nos campos o que foi feito, para ajustar e marcar de novo
+      onCheck(i, done)
+      setDraft(i, { kg: formatInput(done.weightKg), reps: done.reps })
+      return
+    }
     const d = drafts[i] ?? {}
     onCheck(i, { reps: d.reps?.trim() || (perSet?.[i] ?? ex.reps), weightKg: parseKg(d.kg ?? '') ?? suggestedKg(ex, prev, i) })
     clearDraft(i)
