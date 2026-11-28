@@ -4,6 +4,12 @@ export type Release = { version: number; date: string; novidades: string[]; corr
 
 export const CHANGELOG: [Release, ...Release[]] = [
   {
+    version: 24,
+    date: '2026-11-28',
+    novidades: [],
+    correcoes: ['Desmarcar uma série mantém a carga e as reps que você usou, para ajustar e marcar de novo.'],
+  },
+  {
     version: 23,
     date: '2026-11-27',
     novidades: ['Os cardios agora aparecem com a foto do exercício na escolha da atividade e no treino.'],

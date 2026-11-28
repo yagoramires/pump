@@ -117,6 +117,37 @@ test('editar carga inline e marcar; editar série feita grava a partir da guarda
   expect((await stored('workoutLog'))?.['2026-11-16'].exercises[0].sets[0]).toEqual({ reps: '8', weightKg: 45 })
 })
 
+test('desmarcar a série mantém carga e reps nos campos; marcar de novo grava os mesmos valores', async () => {
+  const user = userEvent.setup()
+  await renderStarted(<TreinoTab />)
+  const kg = await screen.findByRole('textbox', { name: 'Carga da série 1 de Supino reto' })
+  const reps = screen.getByRole('textbox', { name: 'Reps da série 1 de Supino reto' })
+  await user.clear(kg); await user.type(kg, '47,5')
+  await user.clear(reps); await user.type(reps, '7')
+  const box = screen.getByRole('checkbox', { name: 'Série 1 de Supino reto' })
+  await user.click(box)
+  await user.click(box)
+  await waitFor(async () => expect((await stored('workoutLog'))?.['2026-11-16'].exercises[0].sets[0]).toBeNull())
+  expect(kg).toHaveValue('47,5')
+  expect(reps).toHaveValue('7')
+  await user.click(box)
+  await waitFor(async () => expect((await stored('workoutLog'))?.['2026-11-16'].exercises[0].sets[0]).toEqual({ reps: '7', weightKg: 47.5 }))
+})
+
+test('editar uma série já marcada vale no treino concluído', async () => {
+  const user = userEvent.setup()
+  await renderStarted(<TreinoTab />)
+  await user.click(await screen.findByRole('checkbox', { name: 'Série 1 de Supino reto' }))
+  const kg = screen.getByRole('textbox', { name: 'Carga da série 1 de Supino reto' })
+  await user.clear(kg); await user.type(kg, '52')
+  await user.click(screen.getByRole('button', { name: 'Concluir treino' }))
+  await user.click(await screen.findByRole('button', { name: 'Pular' }))
+  await waitFor(async () => expect((await stored('workoutLog'))?.['2026-11-16']).toMatchObject({
+    completedAt: expect.any(String),
+    exercises: [{ sets: [{ reps: '10', weightKg: 52 }, null] }, {}],
+  }))
+})
+
 const sessaoAnterior = (sets: (SetDone | null)[]): WorkoutLog => ({
   '2026-11-09': { date: '2026-11-09', workoutId: 'outro', workoutLabel: 'C', workoutName: 'Outro', completedAt: '2026-11-09T19:00:00.000Z',
     exercises: [{ ...pe({ exerciseId: 'Supino', name: 'Supino reto', weightKg: 40 }), sets }] },
