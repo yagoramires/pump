@@ -76,6 +76,15 @@ Os registros ficam em IndexedDB, no navegador ou no app instalado. Antes de troc
 2. Copie o prompt para a sua ferramenta de IA. Na conversão, envie também a ficha em texto, imagem ou PDF. Se a ferramenta não conseguir abrir o catálogo, use **Copiar a lista**.
 3. Cole a resposta no Pump ou selecione o JSON. Revise antes de salvar. Se o catálogo de exercícios estiver indisponível, você pode seguir sem as prévias ou tentar carregá-lo outra vez.
 
+## Stack e arquitetura
+
+- **React 19 + TypeScript + Vite**, com Tailwind CSS e componentes Radix (shadcn/ui).
+- **PWA instalável e offline:** `vite-plugin-pwa` em modo `injectManifest`. O service worker (`src/sw.ts`) usa Workbox para pré-carregar o app e guardar as prévias dos exercícios, então o treino abre sem internet.
+- **Dados só no aparelho:** IndexedDB (via `idb-keyval`), com as fotos guardadas à parte e backup e restauração em JSON. Não há servidor nem conta.
+- **Organizado por funcionalidade:** `workout/`, `diet/`, `evolution/`, `profile/`, `onboarding/`, `backup/`, `catalog/` (busca e mapa muscular) e `storage/`.
+- **PDF de evolução** gerado no próprio aparelho com `@react-pdf/renderer`.
+- **Testes:** cerca de 100 arquivos com Vitest, Testing Library e `fake-indexeddb`. A cada push na `main`, o GitHub Actions roda os testes e o build antes de publicar no GitHub Pages.
+
 ## Rodar localmente
 
 Instale o [Bun](https://bun.sh/) e execute os comandos abaixo.
